@@ -1,7 +1,9 @@
 ﻿{
     "modid": "Feminization",
-    "name": "Feminization - 人物娘化",
+    "name": "Feminization - 人物角色娘化皮肤",
     "author_list": ["yCENzh"],
     "description": "",
-    "version": "0.1.6.5"
+    "version": "0.2.0.0",
+    "dependencies": ["basemod"],
+    "optional_dependencies": []
 }

@@ -32,6 +32,8 @@ import basemod.interfaces.ISubscriber;
 import basemod.interfaces.PostInitializeSubscriber;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.utils.JsonReader;
+import com.badlogic.gdx.utils.JsonValue;
 import com.evacipated.cardcrawl.modthespire.lib.SpireConfig;
 import com.evacipated.cardcrawl.modthespire.lib.SpireInitializer;
 import com.megacrit.cardcrawl.core.CardCrawlGame;
@@ -47,11 +49,42 @@ import org.apache.logging.log4j.Logger;
 public class FeminizationMod
 implements PostInitializeSubscriber,
 EditStringsSubscriber {
-    private static final String MODNAME = "Feminization";
-    private static final String AUTHOR = "anaer, hoykj";
-    private static final String DESCRIPTION = "";
     public static final Logger logger = LogManager.getLogger((String)FeminizationMod.class.getName());
     public static boolean activeH;
+
+    private static String getModId() {
+        try {
+            return getJson().getString("modid", "Feminization");
+        } catch (Exception e) {
+            return "Feminization";
+        }
+    }
+
+    private static String getAuthor() {
+        try {
+            JsonValue list = getJson().get("author_list");
+            StringBuilder sb = new StringBuilder();
+            for (JsonValue child = list.child; child != null; child = child.next) {
+                if (sb.length() > 0) sb.append(", ");
+                sb.append(child.asString());
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private static String getDescription() {
+        try {
+            return getJson().getString("description", "");
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private static JsonValue getJson() {
+        return new JsonReader().parse(Gdx.files.internal("ModTheSpire.json"));
+    }
 
     public static void initialize() {
         FeminizationMod feminizationMod = new FeminizationMod();
@@ -74,7 +107,7 @@ EditStringsSubscriber {
     private void CreatePanel() throws IOException {
         UIStrings uIStrings = CardCrawlGame.languagePack.getUIString("Main_Feminization");
         String[] stringArray = uIStrings.TEXT;
-        SpireConfig spireConfig = new SpireConfig(MODNAME, "Common");
+        SpireConfig spireConfig = new SpireConfig(getModId(), "Common");
         activeH = spireConfig.getBool("activeH");
         ModPanel modPanel = new ModPanel();
         ModLabeledToggleButton modLabeledToggleButton = new ModLabeledToggleButton(stringArray[0], 400.0f, 700.0f, Settings.CREAM_COLOR, FontHelper.charDescFont, activeH, modPanel, modLabel -> {}, modToggleButton -> {
@@ -90,7 +123,7 @@ EditStringsSubscriber {
         });
         modPanel.addUIElement((IUIElement)modLabeledToggleButton);
         Texture texture = new Texture(Gdx.files.internal("feminizationResources/images/feminization.png"));
-        BaseMod.registerModBadge((Texture)texture, (String)MODNAME, (String)AUTHOR, (String)DESCRIPTION, (ModPanel)modPanel);
+        BaseMod.registerModBadge((Texture)texture, (String)getModId(), (String)getAuthor(), (String)getDescription(), (ModPanel)modPanel);
     }
 
     public void receiveEditStrings() {
